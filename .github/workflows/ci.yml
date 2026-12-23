@@ -11,7 +11,9 @@ permissions:
 jobs:
   test:
     name: DAG integrity (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    # ubuntu-latest is Ubuntu 26.04, which has no setup-python build of 3.9.
+    # Airflow 2.9 and this repo both support 3.9, so pin the older LTS image.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
