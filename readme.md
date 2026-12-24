@@ -14,6 +14,8 @@ dags/
   basic_dag04_xcom_demo.py          # rows -> JSON-safe dicts -> XCom
 db/
   connection.py                     # engine/session built from an Airflow connection
+tests/
+  test_dag_integrity.py             # DagBag parse checks, no database needed
 requirements.txt
 ```
 
@@ -82,6 +84,22 @@ airflow standalone
 Airflow picks up the `dags/` folder, and the `db` package sits next to it on the
 Python path. Trigger a DAG from the UI and read the task logs - every example
 prints what it did.
+
+## Tests
+
+DagBag integrity tests load every file in `dags/` and check that the four
+tutorial DAG ids parse with no import errors. They do not need SQL Server, an
+ODBC connection, or network access.
+
+```bash
+pip install -r requirements.txt pytest
+export AIRFLOW_HOME="$(mktemp -d)"
+export PYTHONPATH="$(pwd)"
+pytest tests
+```
+
+GitHub Actions runs the same tests on pull requests and on pushes to `main`.
+See `.github/workflows/ci.yml`.
 
 ## Helper API
 

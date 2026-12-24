@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: DAG integrity (Python ${{ matrix.python-version }})
+    # ubuntu-latest is Ubuntu 26.04, which has no setup-python build of 3.9.
+    # Airflow 2.9 and this repo both support 3.9, so pin the older LTS image.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11"]
+    env:
+      AIRFLOW_VERSION: "2.9.3"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install unixODBC headers for pyodbc
+        run: sudo apt-get update && sudo apt-get install -y unixodbc-dev
+
+      - name: Install Airflow, requirements, and pytest
+        run: |
+          CONSTRAINTS="https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${{ matrix.python-version }}.txt"
+          python -m pip install --upgrade pip
+          pip install "apache-airflow==${AIRFLOW_VERSION}" --constraint "$CONSTRAINTS"
+          pip install -r requirements.txt --constraint "$CONSTRAINTS"
+          pip install pytest --constraint "$CONSTRAINTS"
+
+      - name: Run DAG integrity tests
+        env:
+          AIRFLOW_HOME: ${{ runner.temp }}/airflow
+          AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+          PYTHONPATH: ${{ github.workspace }}
+        run: pytest tests -q
