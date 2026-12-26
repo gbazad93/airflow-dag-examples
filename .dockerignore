@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+venv
+.pytest_cache
+__pycache__
+*.py[cod]
+logs
+tests
+.env
+*.env
+airflow.db
+airflow.cfg
