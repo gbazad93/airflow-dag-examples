@@ -19,6 +19,9 @@ webserver_config.py
 standalone_admin_password.txt
 logs/
 
+# Local Compose overrides (demo defaults live in docker-compose.yml)
+docker-compose.override.yml
+
 # Editors / OS
 .vscode/
 .idea/
